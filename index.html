@@ -225,7 +225,7 @@
                     </div>
                     <div class="contact-item">
                         <i class="fas fa-envelope"></i>
-                        <a href="mailto:energygreenvp@gmail.com">energygreenvp@gmail.com</a>
+                        <a href="mailto:solicitud.energyeconomic@gmail.com">solicitud.energyeconomic@gmail.com</a>
                     </div>
                 </div>
             </div>
@@ -233,7 +233,7 @@
 
         <!-- Vista de Formulario -->
         <div id="formulario-view">
-            <form id="formulario-servicio" action="https://formspree.io/f/mdkpnzvp" method="POST">
+            <form id="formulario-servicio">
                 <button type="button" class="back-button" onclick="regresarAlInicio()" title="Volver a los planes">&#x2190;</button>
 
                 <h2 id="form-titulo">Solicitud de Servicio: <span id="tipo-servicio-elegido"></span></h2>
@@ -248,13 +248,9 @@
                     <label for="apellido">Apellido(s)</label>
                     <input type="text" id="apellido" name="apellido" required placeholder="Ej: Pérez García">
                 </div>
-                <div class="form-group required">
-                    <label for="direccion">Dirección (Calle y Número)</label>
+                <div class="form-group required" id="group-direccion">
+                    <label for="direccion">Dirección (Calle, Número y/o Interior)</label>
                     <input type="text" id="direccion" name="direccion" required placeholder="Ej: Calle Falsa 123">
-                </div>
-                <div class="form-group" id="group-num_domicilio">
-                    <label for="num_domicilio">Número de Domicilio / Interior</label>
-                    <input type="text" id="num_domicilio" name="num_domicilio" placeholder="Ej: 4B">
                 </div>
                 <div class="form-group required">
                     <label for="codigo_postal">Código Postal</label>
@@ -279,11 +275,11 @@
         <div id="confirmation-content" class="modal-content">
             <button type="button" class="close-button" onclick="cerrarModal('confirmation-modal')" title="Cerrar">&#x2715;</button> 
             <h3>Confirma tus Datos</h3>
-            <p>Por favor, verifica que la siguiente información sea correcta antes de enviar:</p>
+            <p>Por favor, verifica que la siguiente información sea correcta antes de abrir tu correo para enviarla:</p>
             <div id="datos-confirmacion" style="text-align: left; margin-bottom: 20px;"></div>
             <div class="button-group">
                 <button type="button" id="cancel-btn">Cancelar</button>
-                <button type="button" id="confirm-btn">Confirmar</button>
+                <button type="button" id="confirm-btn">Confirmar y Abrir Correo</button>
             </div>
         </div>
     </div>
@@ -292,11 +288,11 @@
     <div id="notification-modal" class="modal-overlay">
         <div id="notification-content" class="modal-content">
             <button type="button" class="close-button" onclick="regresarAlInicio()" title="Cerrar y volver al inicio">&#x2715;</button> 
-            <h3><i class="fas fa-check-circle"></i> ¡Solicitud Enviada con Éxito!</h3>
-            <p>Tu solicitud ha sido recibida. Nuestro equipo se pondrá en contacto contigo muy pronto para los siguientes pasos.</p>
+            <h3><i class="fas fa-envelope-open-text"></i> ¡Correo Listo para Enviar!</h3>
+            <p>Se ha abierto tu aplicación de correo con los datos adjuntos hacia <strong>solicitud.energyeconomic@gmail.com</strong>. Solo presiona <strong>Enviar</strong> en tu correo para completar la solicitud.</p>
             <p style="margin-bottom: 5px;">Para cualquier duda sobre tu servicio o solicitud, puedes comunicarte:</p>
             <p class="contact-info"><i class="fas fa-phone-alt"></i> <strong>Teléfono:</strong> +1 346-200-2809</p>
-            <p class="contact-info"><i class="fas fa-envelope"></i> <strong>Correo:</strong> energygreenvp@gmail.com</p>
+            <p class="contact-info"><i class="fas fa-envelope"></i> <strong>Correo:</strong> solicitud.energyeconomic@gmail.com</p>
             <button type="button" id="accept-btn">Aceptar</button>
         </div>
     </div>
@@ -312,8 +308,8 @@
         const datosConfirmacion = document.getElementById('datos-confirmacion');
         const telefonoInput = document.getElementById('telefono');
         const confirmButton = document.getElementById('confirm-btn');
-        const numDomicilioInput = document.getElementById('num_domicilio');
-        const groupNumDomicilio = document.getElementById('group-num_domicilio');
+        const direccionInput = document.getElementById('direccion');
+        const groupDireccion = document.getElementById('group-direccion');
         let datosFormulario = {}; 
         
         function capitalize(str) {
@@ -330,17 +326,15 @@
             tipoServicioElegido.textContent = tipo;
             tipoServicioInput.value = tipo;
 
-            if (tipo === 'Traila' || tipo === 'Casa') {
-                numDomicilioInput.removeAttribute('required');
-                numDomicilioInput.value = ''; 
-                groupNumDomicilio.classList.remove('required');
-                groupNumDomicilio.querySelector('label').textContent = 'Número de Domicilio / Lote (Opcional)';
-                numDomicilioInput.placeholder = 'Opcional (Ej: Lote 12)';
+            if (tipo === 'Apartamento') {
+                groupDireccion.querySelector('label').textContent = 'Dirección (Calle, Número y Apartamento)';
+                direccionInput.placeholder = 'Ej: Calle Falsa 123, Apt 4B';
+            } else if (tipo === 'Traila') {
+                groupDireccion.querySelector('label').textContent = 'Dirección (Calle, Número y/o Lote)';
+                direccionInput.placeholder = 'Ej: Calle Falsa 123, Lote 12';
             } else {
-                numDomicilioInput.setAttribute('required', 'required');
-                groupNumDomicilio.classList.add('required');
-                groupNumDomicilio.querySelector('label').textContent = 'Número de Apartamento';
-                numDomicilioInput.placeholder = 'Ej: 4B';
+                groupDireccion.querySelector('label').textContent = 'Dirección (Calle y Número de Casa)';
+                direccionInput.placeholder = 'Ej: Calle Falsa 123';
             }
 
             formulario.scrollIntoView({ behavior: 'smooth' });
@@ -399,81 +393,54 @@
 
             if (!isFormValid) return;
 
-            datosFormulario = {};
-            let htmlDatos = `<p><strong>Plan Elegido:</strong> ${tipoServicioInput.value}</p>`;
+            datosFormulario = {
+                plan: tipoServicioInput.value,
+                nombre: capitalize(document.getElementById('nombre').value.trim()),
+                apellido: capitalize(document.getElementById('apellido').value.trim()),
+                direccion: capitalize(document.getElementById('direccion').value.trim()),
+                codigo_postal: document.getElementById('codigo_postal').value.trim(),
+                telefono: document.getElementById('telefono').value.trim(),
+                correo: document.getElementById('correo').value.trim()
+            };
 
-            const inputs = formulario.querySelectorAll('input');
-            inputs.forEach(input => {
-                if (input.name && input.type !== 'hidden') { 
-                    const key = input.name;
-                    let value = input.value.trim();
-                    const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    
-                    if (key === 'nombre' || key === 'apellido' || key === 'direccion') {
-                        value = capitalize(value);
-                    }
-                    
-                    if (key === 'num_domicilio' && value === '') {
-                        value = 'No aplica / No proporcionado';
-                    }
-
-                    datosFormulario[key] = value;
-                    htmlDatos += `<p><strong>${displayKey}:</strong> ${value}</p>`;
-                } else if (input.name === 'tipo_servicio') {
-                    datosFormulario[input.name] = input.value;
-                }
-            });
+            const htmlDatos = `
+                <p><strong>Plan Elegido:</strong> ${datosFormulario.plan}</p>
+                <p><strong>Nombre(s):</strong> ${datosFormulario.nombre}</p>
+                <p><strong>Apellido(s):</strong> ${datosFormulario.apellido}</p>
+                <p><strong>Dirección:</strong> ${datosFormulario.direccion}</p>
+                <p><strong>Código Postal:</strong> ${datosFormulario.codigo_postal}</p>
+                <p><strong>Teléfono:</strong> ${datosFormulario.telefono}</p>
+                <p><strong>Correo:</strong> ${datosFormulario.correo}</p>
+            `;
 
             datosConfirmacion.innerHTML = htmlDatos;
             confirmationModal.style.display = 'flex';
         });
 
-        confirmButton.addEventListener('click', async function() {
-            confirmButton.disabled = true;
-            confirmButton.textContent = 'Enviando...';
+        confirmButton.addEventListener('click', function() {
+            const destinatario = 'solicitud.energyeconomic@gmail.com';
+            const asunto = `Nueva Solicitud de Servicio - Plan ${datosFormulario.plan} (${datosFormulario.nombre} ${datosFormulario.apellido})`;
+            const cuerpo = [
+                'Hola equipo de Energy Economic,',
+                '',
+                'Me gustaría solicitar el servicio de energía con los siguientes datos:',
+                '',
+                `• Plan Elegido: ${datosFormulario.plan}`,
+                `• Nombre(s): ${datosFormulario.nombre}`,
+                `• Apellido(s): ${datosFormulario.apellido}`,
+                `• Dirección: ${datosFormulario.direccion}`,
+                `• Código Postal: ${datosFormulario.codigo_postal}`,
+                `• Número Telefónico: ${datosFormulario.telefono}`,
+                `• Correo Electrónico: ${datosFormulario.correo}`,
+                '',
+                'Quedo atento a su respuesta. Gracias.'
+            ].join('\n');
 
-            const submissionData = {};
-            for (const key in datosFormulario) {
-                if (Object.hasOwnProperty.call(datosFormulario, key)) {
-                    const displayKey = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                    let valueToSend = datosFormulario[key];
-                    if (valueToSend === 'No aplica / No proporcionado') {
-                        valueToSend = ''; 
-                    }
-                    submissionData[displayKey] = valueToSend; 
-                }
-            }
-            submissionData['Tipo_Servicio'] = tipoServicioInput.value;
+            const mailtoUrl = `mailto:${destinatario}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 
-            try {
-                const response = await fetch(formulario.action, {
-                    method: formulario.method,
-                    headers: {
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(submissionData) 
-                });
-
-                if (response.ok) {
-                    cerrarModal('confirmation-modal');
-                    notificationModal.style.display = 'flex'; 
-                } else {
-                    const data = await response.json();
-                    let errorMessage = 'Error al enviar la solicitud. Por favor, inténtalo de nuevo o contáctanos por teléfono.';
-                    if (data && data.error) {
-                        errorMessage += ' Detalle: ' + data.error;
-                    }
-                    alert(errorMessage);
-                    cerrarModal('confirmation-modal');
-                }
-            } catch (error) {
-                alert('Ocurrió un error de conexión. Por favor, verifica tu internet e inténtalo de nuevo.');
-                cerrarModal('confirmation-modal');
-            } finally {
-                confirmButton.disabled = false;
-                confirmButton.textContent = 'Confirmar';
-            }
+            cerrarModal('confirmation-modal');
+            notificationModal.style.display = 'flex';
+            window.location.href = mailtoUrl;
         });
 
         document.getElementById('cancel-btn').addEventListener('click', () => cerrarModal('confirmation-modal'));
